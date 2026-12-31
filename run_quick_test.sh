@@ -13,20 +13,20 @@ exec > >(tee "$OUT_DIR/test.log") 2>&1
 echo "Output: $OUT_DIR"
 "$PYTHON_BIN" -c 'import torch, numpy, pandas, scipy, sklearn; print("Torch:",torch.__version__,"CUDA:",torch.cuda.is_available())'
 echo "=== 1/6: 5-fold CV, save models ==="
-"$PYTHON_BIN" WDHD02.py -d test_data/train.tsv -o "$OUT_DIR/model" --epochs "$EPOCHS" --batch_size 8 --repeats 1 --device "$DEVICE"
+"$PYTHON_BIN" WDHD02.pyc -d test_data/train.tsv -o "$OUT_DIR/model" --epochs "$EPOCHS" --batch_size 8 --repeats 1 --device "$DEVICE"
 echo "=== 2/6: Independent prediction ==="
-"$PYTHON_BIN" wdhd.infer.py -d test_data/new_genotype.tsv -m "$OUT_DIR/model" -o "$OUT_DIR/prediction.tsv" --trait PY --restore_mean --device "$DEVICE"
+"$PYTHON_BIN" wdhd.infer.pyc -d test_data/new_genotype.tsv -m "$OUT_DIR/model" -o "$OUT_DIR/prediction.tsv" --trait PY --restore_mean --device "$DEVICE"
 echo "=== 3/6: Reordered SNPs ==="
-"$PYTHON_BIN" wdhd.infer.py -d test_data/new_genotype_reordered.tsv -m "$OUT_DIR/model" -o "$OUT_DIR/prediction_reordered.tsv" --trait PY --restore_mean --device "$DEVICE"
+"$PYTHON_BIN" wdhd.infer.pyc -d test_data/new_genotype_reordered.tsv -m "$OUT_DIR/model" -o "$OUT_DIR/prediction_reordered.tsv" --trait PY --restore_mean --device "$DEVICE"
 echo "=== 4/6: Centered predictions and historical checkpoints ==="
-"$PYTHON_BIN" wdhd.infer.py -d test_data/new_genotype.tsv -m "$OUT_DIR/model" -o "$OUT_DIR/prediction_centered.tsv" --trait PY --device "$DEVICE"
+"$PYTHON_BIN" wdhd.infer.pyc -d test_data/new_genotype.tsv -m "$OUT_DIR/model" -o "$OUT_DIR/prediction_centered.tsv" --trait PY --device "$DEVICE"
 mkdir "$OUT_DIR/legacy_model"
 for f in "$OUT_DIR/model/"*.pth; do
   ln "$f" "$OUT_DIR/legacy_model/$(basename "$f")"
 done
-"$PYTHON_BIN" wdhd.infer.py -d test_data/new_genotype_reordered.tsv -m "$OUT_DIR/legacy_model" -o "$OUT_DIR/prediction_legacy.tsv" --training_data test_data/train.tsv --trait PY --restore_mean --device "$DEVICE"
+"$PYTHON_BIN" wdhd.infer.pyc -d test_data/new_genotype_reordered.tsv -m "$OUT_DIR/legacy_model" -o "$OUT_DIR/prediction_legacy.tsv" --training_data test_data/train.tsv --trait PY --restore_mean --device "$DEVICE"
 echo "=== 5/6: Missing SNP rejection ==="
-if "$PYTHON_BIN" wdhd.infer.py -d test_data/new_genotype_missing.tsv -m "$OUT_DIR/model" -o "$OUT_DIR/invalid_prediction.tsv" --trait PY --device "$DEVICE" > "$OUT_DIR/missing_snp.log" 2>&1; then
+if "$PYTHON_BIN" wdhd.infer.pyc -d test_data/new_genotype_missing.tsv -m "$OUT_DIR/model" -o "$OUT_DIR/invalid_prediction.tsv" --trait PY --device "$DEVICE" > "$OUT_DIR/missing_snp.log" 2>&1; then
   echo "ERROR: missing SNP unexpectedly accepted"; exit 1
 fi
 grep -q 'Missing required SNPs' "$OUT_DIR/missing_snp.log"
